@@ -42,17 +42,19 @@ const stayAt = d => S.find(s => d >= s.a && d < s.b);
 const monthKey = p => p.year + "-" + String(p.month).padStart(2, "0");
 const money = n => "$" + Math.round(n).toLocaleString("en-US");
 
+// A turnover needs a cleaner only Mon to Fri: on weekends the hosts clean.
+const weekday = d => partsOf(d).weekday >= 1 && partsOf(d).weekday <= 5;
 // What happens on a day, in words. short: for narrow places.
 const eventOf = d => {
   const out = S.find(s => s.b === d), inn = S.find(s => s.a === d), on = stayAt(d);
-  if (out && inn) return { text: "Turnover", short: "Turnover", dot: true };
+  if (out && inn) return { text: "Turnover", short: "Turnover", dot: weekday(d) };
   if (out) return { text: out.name + " checks out", short: out.name + " out" };
   if (inn) return { text: inn.name + " checks in", short: inn.name + " in" };
   if (on) return { text: on.name + " staying", short: on.name + " stays" };
   return { text: "Open", short: "Open" };
 };
 const say = (e, max) => (e.text.length <= max ? e.text : e.short);
-const needsCleaner = d => CLEAN.has(d) || (S.some(s => s.b === d) && S.some(s => s.a === d));
+const needsCleaner = d => CLEAN.has(d) || (weekday(d) && S.some(s => s.b === d) && S.some(s => s.a === d));
 
 // The month's numbers, as the artifact's summary card works them out.
 const monthOf = ctx => {
